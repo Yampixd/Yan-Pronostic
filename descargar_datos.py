@@ -27,7 +27,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timezone
 
 # ---------------------------------------------------------------------------
 # CONFIGURACION (puedes cambiar esto)
@@ -579,7 +579,11 @@ def guardar_csv(ruta, filas, columnas):
 def main():
     print("Descargador de datos de futbol")
     crear_carpetas()
-    descargar_ligas_csv()
+    solo_calendario = "--solo-calendario" in sys.argv and any(n.endswith(".csv") for n in os.listdir(CARPETA_CSV))
+    if solo_calendario:
+        print("\n(Actualizacion rapida: solo calendario y marcadores; el historial se reutiliza)")
+    else:
+        descargar_ligas_csv()
     if USAR_API_FOOTBALL:
         descargar_api()
     descargar_calendario()
@@ -603,7 +607,7 @@ def main():
     with open(os.path.join(DATOS, "partidos.js"), "w", encoding="utf-8") as f:
         f.write("window.PARTIDOS_CSV = " + json.dumps(texto).replace("<", "\\u003c") + ";\n")
         f.write("window.CALENDARIO = " + json.dumps(calendario, ensure_ascii=False).replace("<", "\\u003c") + ";\n")
-        f.write("window.GENERADO = " + json.dumps(datetime.now().strftime("%Y-%m-%d %H:%M")) + ";\n")
+        f.write("window.GENERADO = " + json.dumps(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")) + ";\n")
 
     print("\n=== RESUMEN ===")
     por_liga = {}

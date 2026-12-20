@@ -597,7 +597,18 @@ if (!PARTIDOS.length) {
     $("actualizado").textContent = "Datos actualizados: " + g.toLocaleString("es", {weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
   }
   llenarComparar();
-  cambiarVista(CAL.length ? "Partidos" : "Comparar");
+  // Volver al mismo dia/partido despues de una recarga automatica
+  let previo = null; try { previo = JSON.parse(sessionStorage.getItem("estado") || "null"); } catch (e) {}
+  if (previo && Date.now() - previo.t < 30 * 60e3) { dia = new Date(previo.dia); filtro = previo.filtro || "Todos"; }
+  cambiarVista(previo && previo.vista === "Comparar" ? "Comparar" : CAL.length ? "Partidos" : "Comparar");
+  if (previo && previo.sel && vista === "Partidos") { const m = CAL.find(x => x.id === previo.sel); if (m) abrirPartido(m); }
+  try { sessionStorage.removeItem("estado"); } catch (e) {}
+  // Recarga automatica cada 10 minutos (solo si la pagina esta a la vista)
+  setInterval(() => {
+    if (document.visibilityState !== "visible") return;
+    try { sessionStorage.setItem("estado", JSON.stringify({t: Date.now(), dia: dia.getTime(), filtro, vista, sel: seleccion})); } catch (e) {}
+    location.reload();
+  }, 10 * 60e3);
 }
 }
 </script>
