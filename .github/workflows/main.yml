@@ -2,9 +2,11 @@ name: Actualizar pronosticos
 
 on:
   schedule:
-    - cron: "47 11 * * *"   # 6:47 am en Ecuador
-    - cron: "47 23 * * *"   # 6:47 pm en Ecuador
-  workflow_dispatch:         # boton "Run workflow" para actualizar cuando quieras
+    - cron: "47 11 * * *"     # 6:47 am Ecuador  -> actualizacion completa
+    - cron: "47 23 * * *"     # 6:47 pm Ecuador  -> actualizacion completa
+    - cron: "17 11-23 * * *"  # cada 30 min de 6 am a 7 pm Ecuador -> solo marcadores
+    - cron: "47 12-22 * * *"
+  workflow_dispatch:           # boton "Run workflow" (actualizacion completa)
 
 permissions:
   contents: write
@@ -21,6 +23,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      COMPLETA: ${{ github.event_name != 'schedule' || github.event.schedule == '47 11 * * *' || github.event.schedule == '47 23 * * *' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -28,12 +32,23 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Recuperar historial guardado
+        uses: actions/cache@v4
+        with:
+          path: datos/csv_originales
+          key: historial-${{ github.run_id }}
+          restore-keys: historial-
+
       - name: Descargar datos
         env:
           FOOTBALLDATA_KEY: ${{ secrets.FOOTBALLDATA_KEY }}
         run: |
           printf '%s' "$FOOTBALLDATA_KEY" > clave_footballdata.txt
-          python descargar_datos.py --auto
+          if [ "$COMPLETA" = "true" ]; then
+            python descargar_datos.py --auto
+          else
+            python descargar_datos.py --auto --solo-calendario
+          fi
 
       - name: Preparar sitio
         run: |
@@ -50,6 +65,7 @@ jobs:
         uses: actions/deploy-pages@v4
 
       - name: Mantener activo el repositorio
+        if: env.COMPLETA == 'true'
         run: |
           date -u > ultima_actualizacion.txt
           git config user.name "github-actions[bot]"
