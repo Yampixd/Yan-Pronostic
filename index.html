@@ -184,6 +184,19 @@ h4:first-child{margin-top:0}
 .fl .rv{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fl .s{font-weight:700;font-variant-numeric:tabular-nums}
 .nota{color:var(--mute);font-size:13px;margin:18px 0 0}
+.resumen{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+.resumen h3{margin:0;text-align:center;font-size:18px}
+.resumen .sub{color:var(--mute);font-size:13px;margin:6px 0 14px}
+.est{margin:12px 0}
+.est .n{display:grid;grid-template-columns:3em minmax(0,1fr) 3em;align-items:center;font-size:14px}
+.est .n b{font-size:17px}.est .n b:last-child{text-align:right}
+.est .n span{text-align:center;color:var(--mute)}
+.est .b{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:5px}
+.est .b div{height:8px;background:var(--card2);border-radius:4px;overflow:hidden;display:flex}
+.est .b div:first-child{justify-content:flex-end}
+.est .b i{display:block;height:100%;border-radius:4px}
+.est .b div:first-child i{background:#22c55e}.est .b div:last-child i{background:#7c6cf0}
+.compara{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin-top:16px}
 </style>
 
 <script src="datos/partidos.js"></script>
@@ -206,7 +219,7 @@ const FUERZA = {"Premier League":1, "LaLiga":.96, "Serie A":.94, "Bundesliga":.9
   "Championship (Inglaterra 2)":.72, "Premiership (Escocia)":.66};
 
 /* ===== Datos ===== */
-const NUM = ["goles_local","goles_visitante","goles_local_ht","goles_visitante_ht","corners_local","corners_visitante","amarillas_local","amarillas_visitante","rojas_local","rojas_visitante","tiros_local","tiros_visitante","tiros_puerta_local","tiros_puerta_visitante"];
+const NUM = ["faltas_local","faltas_visitante","goles_local","goles_visitante","goles_local_ht","goles_visitante_ht","corners_local","corners_visitante","amarillas_local","amarillas_visitante","rojas_local","rojas_visitante","tiros_local","tiros_visitante","tiros_puerta_local","tiros_puerta_visitante"];
 function parseCSV(texto) {
   const l = texto.replace(/^\uFEFF/, "").split(/\r?\n/).filter(x => x.trim());
   if (!l.length) return [];
@@ -360,7 +373,7 @@ function pintarDetalle() {
   }
   const tabs = ["General", "Goles", "Tiros", "Córners", "Tarjetas"];
   if (!tabs.includes(pestana)) pestana = "General";
-  c.innerHTML = cab + `<div class="pestanas" role="tablist">${tabs.map(t => `<button role="tab" class="${t === pestana ? "on" : ""}" aria-selected="${t === pestana}" data-t="${t}">${t}</button>`).join("")}</div><div class="contenido">${contenido(R)}</div>`;
+  c.innerHTML = cab + `<div class="pestanas" role="tablist">${tabs.map(t => `<button role="tab" class="${t === pestana ? "on" : ""}" aria-selected="${t === pestana}" data-t="${t}">${t}</button>`).join("")}</div><div class="contenido">${contenido(R)}</div>` + resumen(R);
   c.querySelectorAll(".pestanas button").forEach(b => b.addEventListener("click", () => { pestana = b.dataset.t; guardar("pestana", pestana); pintarDetalle(); }));
 }
 
@@ -417,6 +430,33 @@ function contenido(R) {
       <p class="nota">Cuenta amarillas + rojas.${a.arbitro && R.misma ? ` El árbitro ${esc(a.arbitro)} multiplica las tarjetas por ${n1(R.fArb)}.` : " Si eliges árbitro (en Comparar equipos) se ajusta según lo tarjetero que sea."}</p>${nota}`;
   }
   return "";
+}
+/* ===== Resumen de un partido ya jugado ===== */
+function buscarJugado(m) {
+  if (!m || !m.local_hist || !m.visitante_hist || m.liga_local !== m.liga_visitante) return null;
+  const t = Date.parse(m.fecha_utc);
+  return (porLiga[m.liga_local] || []).find(p => p.local === m.local_hist && p.visitante === m.visitante_hist && Math.abs(p.t - t) < 2.5 * 864e5) || null;
+}
+function resumen(R) {
+  const m = actual && actual.partido;
+  if (!m || ESTADO(m.estado) !== "Finalizados") return "";
+  const p = buscarJugado(m);
+  if (!p && !porLiga[m.competicion]) return `<div class="resumen"><h3>Resumen del partido</h3><p class="sub" style="text-align:center;margin-bottom:0">Las estadísticas detalladas de ${esc(m.competicion)} no vienen en las fuentes gratuitas.</p></div>`;
+  if (!p) return `<div class="resumen"><h3>Resumen del partido</h3><p class="sub" style="text-align:center;margin-bottom:0">Las estadísticas de este partido aparecerán cuando se actualicen los datos (normalmente unos días después del partido).</p></div>`;
+  const filas = [["Goles", p.goles_local, p.goles_visitante], ["Goles al medio tiempo", p.goles_local_ht, p.goles_visitante_ht],
+    ["Tiros totales", p.tiros_local, p.tiros_visitante], ["Tiros a puerta", p.tiros_puerta_local, p.tiros_puerta_visitante],
+    ["Córners", p.corners_local, p.corners_visitante], ["Faltas", p.faltas_local ?? null, p.faltas_visitante ?? null],
+    ["Tarjetas amarillas", p.amarillas_local, p.amarillas_visitante], ["Tarjetas rojas", p.rojas_local, p.rojas_visitante]]
+    .filter(([, a, b]) => a !== null && b !== null && a !== "" && b !== "" && !isNaN(a) && !isNaN(b));
+  const barra = (a, b) => { const mx = Math.max(a, b) || 1; return `<div class="b"><div><i style="width:${a / mx * 100}%"></i></div><div><i style="width:${b / mx * 100}%"></i></div></div>`; };
+  const real = [["Goles", p.goles_local + p.goles_visitante, R.gL + R.gV]];
+  if (p.corners_local !== null && R.cL !== undefined) real.push(["Córners", p.corners_local + p.corners_visitante, R.cL + R.cV]);
+  if (p.amarillas_local !== null && R.kL !== undefined) real.push(["Tarjetas", tarj(p, "local") + tarj(p, "visitante"), R.kL + R.kV]);
+  return `<div class="resumen"><h3>Resumen del partido</h3><p class="sub" style="text-align:center">Se muestran solo las estadísticas disponibles.${p.arbitro ? " Árbitro: " + esc(p.arbitro) + "." : ""}</p>
+    ${filas.map(([t, a, b]) => `<div class="est"><div class="n"><b>${esc(a)}</b><span>${esc(t)}</span><b>${esc(b)}</b></div>${barra(+a, +b)}</div>`).join("")}
+    <h4 style="margin-top:20px">Pronóstico vs. lo que pasó</h4>
+    <div class="compara">${real.map(([t, r, e]) => `<div class="k"><div class="t">${esc(t)}</div><div class="v">${esc(r)}</div><div class="ml">El modelo esperaba <b>${n0(e)}</b></div></div>`).join("")}</div>
+    <p class="nota">El pronóstico usa todos los datos disponibles, incluido este partido, así que la comparación es solo orientativa.</p></div>`;
 }
 function filasNum(items) { return `<div class="lineas">` + items.map(([t, v]) => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(t)}</span><b>${v === null ? "–" : n0(v)}</b></div>`).join("") + `</div>`; }
 function caraACara() {
@@ -491,7 +531,7 @@ function abrirPartido(m) {
     comp: m.competicion + (m.jornada ? " · Jornada " + m.jornada : ""), escComp: m.escudo_competicion,
     sub: f.toLocaleDateString("es", {weekday:"long", day:"numeric", month:"long"}) + " · " + hora,
     centro: fin && m.goles_local !== "" ? `<span class="marcador">${esc(m.goles_local)} - ${esc(m.goles_visitante)}</span><span class="pill">${esc(ESTADO_TXT[m.estado] || "")}</span>` : `<span class="vs">VS</span><span class="pill">${esc(hora)}</span>`,
-    arbitro: "",
+    arbitro: "", partido: m,
   };
   $("layout").classList.add("detalle-abierto");
   pintarLista(); pintarDetalle();
@@ -553,7 +593,7 @@ if (!PARTIDOS.length) {
   $("cLiga").addEventListener("change", cambiarLigaComparar);
   ["cLocal", "cVisita", "cArbitro"].forEach(id => $(id).addEventListener("change", comparar));
   if (typeof window.GENERADO === "string") {
-    const g = new Date(window.GENERADO.replace(" ", "T"));
+    const g = new Date(window.GENERADO);
     $("actualizado").textContent = "Datos actualizados: " + g.toLocaleString("es", {weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
   }
   llenarComparar();
