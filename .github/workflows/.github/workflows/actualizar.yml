@@ -1,0 +1,59 @@
+name: Actualizar pronosticos
+
+on:
+  schedule:
+    - cron: "47 11 * * *"   # 6:47 am en Ecuador
+    - cron: "47 23 * * *"   # 6:47 pm en Ecuador
+  workflow_dispatch:         # boton "Run workflow" para actualizar cuando quieras
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Descargar datos
+        env:
+          FOOTBALLDATA_KEY: ${{ secrets.FOOTBALLDATA_KEY }}
+        run: |
+          printf '%s' "$FOOTBALLDATA_KEY" > clave_footballdata.txt
+          python descargar_datos.py --auto
+
+      - name: Preparar sitio
+        run: |
+          mkdir -p _site/datos
+          cp index.html _site/
+          cp datos/partidos.js _site/datos/
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Publicar sitio
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Mantener activo el repositorio
+        run: |
+          date -u > ultima_actualizacion.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git add ultima_actualizacion.txt
+          git commit -m "Actualizacion automatica" || true
+          git push || true
