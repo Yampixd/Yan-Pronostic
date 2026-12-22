@@ -25,12 +25,13 @@ img{display:block}
 .top .in{max-width:1400px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .logo{font-weight:800;font-size:20px;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}
 .logo i{width:26px;height:26px;border-radius:50%;background:var(--lime);display:grid;place-items:center;color:var(--lime-ink);font-style:normal;font-size:15px}
-nav{display:flex;gap:4px;margin:0 auto}
+nav{display:flex;gap:4px;margin:0 auto;overflow-x:auto}
+nav button{flex:none}
 nav button{background:none;border:0;padding:10px 14px;color:var(--mute);font-weight:600;border-bottom:2px solid transparent;min-height:44px}
 nav button[aria-current=true]{color:var(--ink);border-color:var(--lime)}
 .buscar{flex:0 1 260px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 12px}
 .buscar input{background:none;border:0;outline:0;min-height:42px;width:100%;font-size:16px}
-@media(max-width:700px){nav{order:3;width:100%;margin:0}.buscar{flex:1 1 160px}}
+@media(max-width:700px){nav{order:3;width:100%;margin:0;justify-content:space-between}nav button{padding:10px 6px;font-size:14px}.buscar{flex:1 1 160px}}
 </style>
 <header class="top">
   <div class="in">
@@ -38,6 +39,7 @@ nav button[aria-current=true]{color:var(--ink);border-color:var(--lime)}
     <nav>
       <button id="tabPartidos" aria-current="true">Partidos</button>
       <button id="tabComparar" aria-current="false">Comparar equipos</button>
+      <button id="tabAciertos" aria-current="false">¿Cuánto acierta?</button>
     </nav>
     <label class="buscar"><span aria-hidden="true">⌕</span><input id="buscar" type="search" placeholder="Buscar equipo"></label>
   </div>
@@ -149,6 +151,45 @@ nav button[aria-current=true]{color:var(--ink);border-color:var(--lime)}
 </div>
 
 <style>
+.acierto{max-width:1100px;margin:0 auto;padding:16px}
+.acierto .top2{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.acierto h2{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.1}
+.acierto .lead{color:var(--mute);margin:6px 0 0;max-width:70ch}
+.acierto select{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 10px;font-size:16px;color:var(--ink)}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:16px}
+.cifra{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.cifra b{display:block;font-size:40px;font-weight:800;line-height:1.1}
+.cifra span{color:var(--mute);font-size:14px}
+.bloque{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.cal{display:grid;grid-template-columns:9em minmax(0,1fr) 7.5em;gap:12px;align-items:center;margin:10px 0;font-size:14px}
+.cal .tr{position:relative;height:14px;background:var(--card2);border-radius:7px}
+.cal .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--lime)}
+.cal .tr em{position:absolute;top:-4px;bottom:-4px;width:3px;background:#fff;border-radius:2px}
+.cal b{text-align:right;font-variant-numeric:tabular-nums}
+.cal small{display:block;color:var(--mute);font-weight:500}
+.ley{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-top:6px}
+.ley i{display:inline-block;width:14px;height:8px;border-radius:4px;background:var(--lime);margin-right:6px;vertical-align:middle}
+.ley em{display:inline-block;width:3px;height:12px;background:#fff;margin-right:6px;vertical-align:middle}
+.ult{list-style:none;margin:0;padding:0}
+.ult li{border-top:1px solid var(--line);padding:10px 0}
+.ult li:first-child{border-top:0}
+.ult .cab{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.ult .cab span{color:var(--mute);font-weight:500;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips span{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--card2);color:var(--mute)}
+.chips .s{background:rgba(34,197,94,.16);color:#4ade80}.chips .n{background:rgba(239,83,80,.16);color:#f87171}
+@media(max-width:600px){.cal{grid-template-columns:6.5em minmax(0,1fr) 6.5em}}
+</style>
+<section class="acierto" id="vistaAciertos" hidden>
+  <div class="top2">
+    <div><h2 id="aTitulo">¿Cuánto acierta el modelo?</h2>
+    <p class="lead">Para cada partido de esta temporada, el modelo hizo sus recomendaciones usando <b>solo los datos de antes</b> de ese partido, como si no supiera el resultado. Aquí ves cuántas se cumplieron.</p></div>
+    <label style="display:grid;gap:4px;color:var(--mute);font-size:13px;font-weight:600">Liga<select id="aLiga"></select></label>
+  </div>
+  <div id="aCuerpo"><div class="aviso">Calculando…</div></div>
+</section>
+
+<style>
 h4{margin:22px 0 10px;font-size:16px}
 h4:first-child{margin-top:0}
 .p1x2 .tit{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:6px;gap:8px}
@@ -196,6 +237,17 @@ h4:first-child{margin-top:0}
 .est .b div:first-child{justify-content:flex-end}
 .est .b i{display:block;height:100%;border-radius:4px}
 .est .b div:first-child i{background:#22c55e}.est .b div:last-child i{background:#7c6cf0}
+.recos{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+.recos h3,.acierto h3{margin:0;font-size:18px}
+.recos .sub{color:var(--mute);font-size:13px;margin:4px 0 12px}
+.reco{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.reco b{display:block;font-size:15px}
+.reco span{font-size:12px;color:var(--mute)}
+.reco .pp{font-size:20px;font-weight:800;color:var(--lime)}
+.reco .nv,.reco .ok,.reco .no,.reco .pend{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.nv.alta{background:rgba(34,197,94,.15);color:#4ade80}.nv.media{background:rgba(182,242,61,.12);color:var(--lime)}.nv.moderada{background:rgba(226,185,59,.14);color:var(--draw)}
+.reco .ok{background:rgba(34,197,94,.18);color:#4ade80}.reco .no{background:rgba(239,83,80,.18);color:#f87171}.reco .pend{background:var(--card2);color:var(--mute)}
+.reco.bien{border-color:rgba(34,197,94,.5)}.reco.mal{border-color:rgba(239,83,80,.5)}
 .compara{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin-top:16px}
 </style>
 
@@ -216,7 +268,9 @@ const PRIOR = 4;               // partidos "promedio" imaginarios para no exager
 // Nivel aproximado de cada liga (solo se usa cuando juegan equipos de ligas distintas, ej. Champions)
 const FUERZA = {"Premier League":1, "LaLiga":.96, "Serie A":.94, "Bundesliga":.93, "Ligue 1":.88,
   "Primeira Liga (Portugal)":.82, "Eredivisie":.8, "Pro League (Belgica)":.75, "Super Lig (Turquia)":.74,
-  "Championship (Inglaterra 2)":.72, "Premiership (Escocia)":.66};
+  "Championship (Inglaterra 2)":.72, "Premiership (Escocia)":.66, "Super League (Grecia)":.68,
+  "LaLiga 2 (Espana 2)":.68, "Serie B (Italia 2)":.66, "2. Bundesliga (Alemania 2)":.7, "Ligue 2 (Francia 2)":.62,
+  "League One (Inglaterra 3)":.6, "League Two (Inglaterra 4)":.52, "Championship (Escocia 2)":.5};
 
 /* ===== Datos ===== */
 const NUM = ["faltas_local","faltas_visitante","goles_local","goles_visitante","goles_local_ht","goles_visitante_ht","corners_local","corners_visitante","amarillas_local","amarillas_visitante","rojas_local","rojas_visitante","tiros_local","tiros_visitante","tiros_puerta_local","tiros_puerta_visitante"];
@@ -241,9 +295,10 @@ for (const l in porLiga) porLiga[l].sort((a, b) => a.t - b.t);
 /* ===== Modelo ===== */
 const tarj = (p, lado) => p["amarillas_" + lado] === null ? null : p["amarillas_" + lado] + (p["rojas_" + lado] || 0);
 const MODELOS = {};
-function modelo(liga) {
-  if (MODELOS[liga]) return MODELOS[liga];
-  const M = porLiga[liga]; if (!M) return null;
+function modelo(liga, hasta = Infinity) {
+  const clave = liga + "|" + hasta;
+  if (MODELOS[clave]) return MODELOS[clave];
+  const M = (porLiga[liga] || []).filter(p => p.t < hasta); if (!M.length) return null;
   const hoy = M[M.length - 1].t;
   const temps = [...new Set(M.map(p => p.temporada))].sort().slice(-2);
   const D = M.filter(p => temps.includes(p.temporada)).map(p => ({...p, w: Math.pow(.5, (hoy - p.t) / 864e5 / VIDA_MEDIA_DIAS)}));
@@ -264,7 +319,7 @@ function modelo(liga) {
     corners: media(p => p.corners_local === null ? null : p.corners_local + p.corners_visitante),
     tarjetas: media(p => tarj(p, "local") === null ? null : tarj(p, "local") + tarj(p, "visitante")),
   };
-  return MODELOS[liga] = {liga, D, L, ML, temps, perfiles: {}};
+  return MODELOS[clave] = {liga, D, L, ML, temps, perfiles: {}};
 }
 function factor(lista, f, promedio) {
   if (!promedio) return 1;
@@ -272,8 +327,8 @@ function factor(lista, f, promedio) {
   for (const p of lista) { const v = f(p); if (v !== null) { s += v * p.w; w += p.w; } }
   return ((s + PRIOR * promedio) / (w + PRIOR)) / promedio;
 }
-function perfil(liga, eq) {
-  const m = modelo(liga); if (!m) return null;
+function perfil(liga, eq, hasta = Infinity) {
+  const m = modelo(liga, hasta); if (!m) return null;
   if (m.perfiles[eq]) return m.perfiles[eq];
   const casa = m.D.filter(p => p.local === eq), fuera = m.D.filter(p => p.visitante === eq), L = m.L;
   if (!casa.length && !fuera.length) return null;
@@ -291,8 +346,8 @@ function perfil(liga, eq) {
   return m.perfiles[eq] = P;
 }
 const avg = (a, b) => a === null || b === null ? null : (a + b) / 2;
-function predecir(eqL, ligaL, eqV, ligaV, arbitro) {
-  const A = perfil(ligaL, eqL), B = perfil(ligaV, eqV);
+function predecir(eqL, ligaL, eqV, ligaV, arbitro, hasta = Infinity) {
+  const A = perfil(ligaL, eqL, hasta), B = perfil(ligaV, eqV, hasta);
   if (!A || !B) return null;
   const La = A.m.L, Lb = B.m.L, misma = ligaL === ligaV;
   const r = misma ? 1 : (FUERZA[ligaL] || .8) / (FUERZA[ligaV] || .8), rq = Math.sqrt(r);
@@ -319,12 +374,69 @@ function predecir(eqL, ligaL, eqV, ligaV, arbitro) {
   }
   const t = pL + pE + pV; R.p1 = pL / t; R.px = pE / t; R.p2 = pV / t; R.btts = bt;
   R.marc = marc.sort((a, b) => b[2] - a[2]);
+  R.nL = A.n; R.nV = B.n;
   const mm = k => avg(A.m.ML[k], B.m.ML[k]);
   R.ML = {goles: mm("goles"), btts: mm("btts"), o25: mm("o25"), corners: mm("corners"), tarjetas: mm("tarjetas")};
   return R;
 }
 function pois(l, k) { let p = Math.exp(-l); for (let i = 1; i <= k; i++) p *= l / i; return p; }
 function masDe(l, x) { let c = 0; for (let k = 0; k <= Math.floor(x); k++) c += pois(l, k); return 1 - c; }
+
+/* ===== Recomendaciones del modelo ===== */
+const UMBRAL = 0.70;   // solo se recomienda lo que el modelo da con 70% o mas
+// Cada familia da como maximo 1 recomendacion: la linea mas "ambiciosa" que siga superando el umbral
+function recomendaciones(R, nL, nV) {
+  const gT = R.gL + R.gV, fams = [];
+  const ou = (fam, l, overs, unders, uni, campo) => {
+    const c = [];
+    overs.forEach(x => c.push({fam, txt: `Más de ${x} ${uni}`, p: masDe(l, x), ok: r => r[campo] === null ? null : r[campo] > x}));
+    unders.forEach(x => c.push({fam, txt: `Menos de ${x} ${uni}`, p: 1 - masDe(l, x), ok: r => r[campo] === null ? null : r[campo] < x}));
+    fams.push(c);
+  };
+  ou("Goles", gT, [.5, 1.5, 2.5, 3.5], [1.5, 2.5, 3.5, 4.5], "goles", "g");
+  fams.push([{fam: "Ambos marcan", txt: "Ambos marcan: Sí", p: R.btts, ok: r => r.gL > 0 && r.gV > 0},
+             {fam: "Ambos marcan", txt: "Ambos marcan: No", p: 1 - R.btts, ok: r => !(r.gL > 0 && r.gV > 0)}]);
+  fams.push([{fam: "Resultado", txt: `Gana ${nL}`, p: R.p1, ok: r => r.gL > r.gV},
+             {fam: "Resultado", txt: `Gana ${nV}`, p: R.p2, ok: r => r.gV > r.gL},
+             {fam: "Resultado", txt: `${nL} o empate`, p: R.p1 + R.px, ok: r => r.gL >= r.gV},
+             {fam: "Resultado", txt: `${nV} o empate`, p: R.p2 + R.px, ok: r => r.gV >= r.gL},
+             {fam: "Resultado", txt: "No hay empate", p: R.p1 + R.p2, ok: r => r.gL !== r.gV}]);
+  fams.push([.5, 1.5].map(x => ({fam: "Goles por equipo", txt: `${nL}: más de ${x} goles`, p: masDe(R.gL, x), ok: r => r.gL > x})));
+  fams.push([.5, 1.5].map(x => ({fam: "Goles por equipo", txt: `${nV}: más de ${x} goles`, p: masDe(R.gV, x), ok: r => r.gV > x})));
+  if (R.cL !== undefined) ou("Córners", R.cL + R.cV, [6.5, 7.5, 8.5, 9.5, 10.5, 11.5], [8.5, 9.5, 10.5, 11.5, 12.5, 13.5], "córners", "c");
+  if (R.kL !== undefined) ou("Tarjetas", R.kL + R.kV, [1.5, 2.5, 3.5, 4.5, 5.5], [3.5, 4.5, 5.5, 6.5, 7.5], "tarjetas", "k");
+  const elegidas = [];
+  for (const c of fams) {
+    const buenas = c.filter(x => x.p >= UMBRAL).sort((a, b) => a.p - b.p);
+    if (buenas.length) elegidas.push(buenas[0]);
+  }
+  return elegidas.sort((a, b) => b.p - a.p);
+}
+const nivel = p => p >= .85 ? ["Alta", "alta"] : p >= .77 ? ["Media", "media"] : ["Moderada", "moderada"];
+// Resultado real de un partido: goles siempre; corners y tarjetas si estan en el historial
+function resultadoReal(gL, gV, fila) {
+  const r = {gL: +gL, gV: +gV, g: +gL + +gV, c: null, k: null};
+  if (fila) {
+    if (fila.corners_local !== null) r.c = fila.corners_local + fila.corners_visitante;
+    if (tarj(fila, "local") !== null) r.k = tarj(fila, "local") + tarj(fila, "visitante");
+  }
+  return r;
+}
+function tarjetaRecos(R, real) {
+  const recos = recomendaciones(R, actual.nombreL, actual.nombreV);
+  const cuerpo = recos.length ? recos.map(x => {
+    const v = real ? x.ok(real) : undefined, [nv, cl] = nivel(x.p);
+    const marca = v === true ? `<span class="ok">✓ Acertó</span>` : v === false ? `<span class="no">✗ Falló</span>` : v === null ? `<span class="pend">Esperando datos</span>` : `<span class="nv ${cl}">${nv}</span>`;
+    return `<div class="reco ${v === true ? "bien" : v === false ? "mal" : ""}"><div><b>${esc(x.txt)}</b><span>${esc(x.fam)}</span></div><div class="pp">${pct(x.p)}</div>${marca}</div>`;
+  }).join("") : `<p class="nota" style="margin:0">Ninguna opción supera el ${pct(UMBRAL)} en este partido: el modelo no ve nada claro.</p>`;
+  let pie = "";
+  if (real && recos.length) {
+    const ev = recos.map(x => x.ok(real)).filter(v => v !== null);
+    if (ev.length) pie = `<p class="nota">Acertó <b>${ev.filter(Boolean).length} de ${ev.length}</b>.${ev.length < recos.length ? " Las demás esperan las estadísticas del partido." : ""}</p>`;
+  }
+  const poca = Math.min(R.nL || 99, R.nV || 99) < 8 ? `<p class="nota">Ojo: uno de los equipos tiene pocos partidos en los datos (${Math.min(R.nL, R.nV)}), así que esto es menos fiable.</p>` : "";
+  return `<div class="recos"><h3>Recomendaciones del modelo</h3><p class="sub">Las opciones que el modelo da con ${pct(UMBRAL)} o más de probabilidad.${real ? " El partido ya se jugó:" : ""}</p>${cuerpo}${pie}${poca}</div>`;
+}
 
 /* ===== Historial de un equipo ===== */
 const ultimos = (liga, eq, n) => (porLiga[liga] || []).filter(p => p.local === eq || p.visitante === eq).slice(-n).reverse();
@@ -373,7 +485,10 @@ function pintarDetalle() {
   }
   const tabs = ["General", "Goles", "Tiros", "Córners", "Tarjetas"];
   if (!tabs.includes(pestana)) pestana = "General";
-  c.innerHTML = cab + `<div class="pestanas" role="tablist">${tabs.map(t => `<button role="tab" class="${t === pestana ? "on" : ""}" aria-selected="${t === pestana}" data-t="${t}">${t}</button>`).join("")}</div><div class="contenido">${contenido(R)}</div>` + resumen(R);
+  let real = null;
+  const mm = a.partido;
+  if (mm && ESTADO(mm.estado) === "Finalizados" && mm.goles_local !== "") real = resultadoReal(mm.goles_local, mm.goles_visitante, buscarJugado(mm));
+  c.innerHTML = cab + tarjetaRecos(R, real) + `<div class="pestanas" role="tablist">${tabs.map(t => `<button role="tab" class="${t === pestana ? "on" : ""}" aria-selected="${t === pestana}" data-t="${t}">${t}</button>`).join("")}</div><div class="contenido">${contenido(R)}</div>` + resumen(R);
   c.querySelectorAll(".pestanas button").forEach(b => b.addEventListener("click", () => { pestana = b.dataset.t; guardar("pestana", pestana); pintarDetalle(); }));
 }
 
@@ -564,12 +679,73 @@ function comparar() {
   pintarDetalle();
 }
 
+/* ===== ¿Cuánto acierta? (prueba con partidos ya jugados) ===== */
+const lunes = t => { const d = new Date(t); const w = (d.getUTCDay() + 6) % 7; return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - w); };
+let PRUEBA = null;
+function calcularPrueba() {
+  if (PRUEBA) return PRUEBA;
+  const res = [];
+  for (const liga of Object.keys(porLiga)) {
+    const M = porLiga[liga];
+    const ult = [...new Set(M.map(p => p.temporada))].sort().pop();
+    for (const p of M) {
+      if (p.temporada !== ult) continue;
+      const hasta = lunes(p.t); // el modelo solo ve lo jugado antes de esa semana
+      const R = predecir(p.local, liga, p.visitante, liga, "", hasta);
+      if (!R || Math.min(R.nL, R.nV) < 6) continue;
+      const real = resultadoReal(p.goles_local, p.goles_visitante, p);
+      const recos = recomendaciones(R, p.local, p.visitante).map(x => ({fam: x.fam, txt: x.txt, p: x.p, v: x.ok(real)})).filter(x => x.v !== null);
+      if (recos.length) res.push({liga, p, recos});
+    }
+  }
+  res.sort((a, b) => b.p.t - a.p.t);
+  return PRUEBA = res;
+}
+function pintarAciertos() {
+  const cuerpo = $("aCuerpo");
+  cuerpo.innerHTML = `<div class="aviso">Calculando con miles de partidos… puede tardar unos segundos.</div>`;
+  setTimeout(() => {
+    const todo = calcularPrueba(), liga = $("aLiga").value;
+    const P = liga ? todo.filter(x => x.liga === liga) : todo;
+    const recos = P.flatMap(x => x.recos);
+    if (!recos.length) { cuerpo.innerHTML = `<div class="aviso">Todavía no hay suficientes partidos jugados esta temporada para medirlo.</div>`; return; }
+    const ok = recos.filter(x => x.v).length, esp = recos.reduce((s, x) => s + x.p, 0) / recos.length;
+    const grupo = (lista, clave) => { const g = {}; for (const x of lista) (g[clave(x)] ??= []).push(x); return g; };
+    const fila = (t, l) => { const r = l.filter(x => x.v).length / l.length, e = l.reduce((s, x) => s + x.p, 0) / l.length;
+      return `<div class="cal"><span>${esc(t)}<small>${l.length} recomendaciones</small></span><div class="tr"><i style="width:${(r * 100).toFixed(1)}%"></i><em style="left:calc(${(e * 100).toFixed(1)}% - 1px)"></em></div><b>${pct(r)}<small>esperaba ${pct(e)}</small></b></div>`; };
+    const porFam = grupo(recos, x => x.fam), porNivel = grupo(recos, x => nivel(x.p)[0]);
+    const diff = (ok / recos.length - esp) * 100;
+    const veredicto = Math.abs(diff) < 3 ? "Los porcentajes del modelo son <b>bastante fiables</b>: lo que dice se cumple casi en la misma proporción."
+      : diff < 0 ? `El modelo es <b>un poco optimista</b>: acierta unos ${Math.round(-diff)} puntos menos de lo que dice.` : `El modelo es <b>conservador</b>: acierta unos ${Math.round(diff)} puntos más de lo que dice.`;
+    cuerpo.innerHTML = `
+      <div class="cifras">
+        <div class="cifra"><b>${pct(ok / recos.length)}</b><span>de acierto (${ok} de ${recos.length} recomendaciones)</span></div>
+        <div class="cifra"><b>${pct(esp)}</b><span>es lo que el modelo esperaba en promedio</span></div>
+        <div class="cifra"><b>${P.length}</b><span>partidos analizados esta temporada</span></div>
+      </div>
+      <div class="bloque"><p style="margin:0">${veredicto}</p></div>
+      <div class="bloque"><h3>Por tipo de recomendación</h3>
+        ${Object.entries(porFam).sort((a, b) => b[1].length - a[1].length).map(([t, l]) => fila(t, l)).join("")}
+        <div class="ley"><span><i></i>Se cumplió</span><span><em></em>Lo que esperaba el modelo</span></div></div>
+      <div class="bloque"><h3>Por nivel de confianza</h3>
+        ${["Alta", "Media", "Moderada"].filter(n => porNivel[n]).map(n => fila(n + (n === "Alta" ? " (85%+)" : n === "Media" ? " (77–85%)" : " (70–77%)"), porNivel[n])).join("")}</div>
+      <div class="bloque"><h3>Últimos partidos analizados</h3><ul class="ult">
+        ${P.slice(0, 30).map(x => `<li><div class="cab"><div>${esc(x.p.local)} ${x.p.goles_local}-${x.p.goles_visitante} ${esc(x.p.visitante)}</div><span>${esc(new Date(x.p.t).toLocaleDateString("es", {timeZone:"UTC", day:"numeric", month:"short"}))}${liga ? "" : " · " + esc(x.liga)}</span></div>
+          <div class="chips">${x.recos.map(r => `<span class="${r.v ? "s" : "n"}">${r.v ? "✓" : "✗"} ${esc(r.txt)} · ${pct(r.p)}</span>`).join("")}</div></li>`).join("")}
+      </ul></div>
+      <p class="nota">Solo cuenta recomendaciones que se pueden comprobar con los datos (los córners y tarjetas necesitan las estadísticas del partido). Que el modelo haya acertado antes no garantiza que acierte después.</p>`;
+  }, 30);
+}
+
 /* ===== Navegación ===== */
 let vista = "Partidos";
 function cambiarVista(v) {
   vista = v;
   $("tabPartidos").setAttribute("aria-current", v === "Partidos");
   $("tabComparar").setAttribute("aria-current", v === "Comparar");
+  $("tabAciertos").setAttribute("aria-current", v === "Aciertos");
+  $("layout").hidden = v === "Aciertos"; $("vistaAciertos").hidden = v !== "Aciertos";
+  if (v === "Aciertos") { $("buscar").closest(".buscar").style.visibility = "hidden"; pintarAciertos(); return; }
   $("panelPartidos").hidden = v !== "Partidos"; $("panelComparar").hidden = v !== "Comparar";
   $("buscar").closest(".buscar").style.visibility = v === "Partidos" ? "visible" : "hidden";
   $("layout").classList.remove("detalle-abierto");
@@ -584,6 +760,9 @@ if (!PARTIDOS.length) {
 } else {
   $("tabPartidos").addEventListener("click", () => cambiarVista("Partidos"));
   $("tabComparar").addEventListener("click", () => cambiarVista("Comparar"));
+  $("tabAciertos").addEventListener("click", () => cambiarVista("Aciertos"));
+  $("aLiga").innerHTML = `<option value="">Todas las ligas</option>` + Object.keys(porLiga).sort().map(l => `<option>${esc(l)}</option>`).join("");
+  $("aLiga").addEventListener("change", pintarAciertos);
   $("diaAntes").addEventListener("click", () => { dia = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate() - 1); pintarLista(); });
   $("diaDespues").addEventListener("click", () => { dia = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate() + 1); pintarLista(); });
   $("dias").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { const h = hoyLocal(); dia = new Date(h.getFullYear(), h.getMonth(), h.getDate() + +b.dataset.d); pintarLista(); }));
@@ -600,7 +779,7 @@ if (!PARTIDOS.length) {
   // Volver al mismo dia/partido despues de una recarga automatica
   let previo = null; try { previo = JSON.parse(sessionStorage.getItem("estado") || "null"); } catch (e) {}
   if (previo && Date.now() - previo.t < 30 * 60e3) { dia = new Date(previo.dia); filtro = previo.filtro || "Todos"; }
-  cambiarVista(previo && previo.vista === "Comparar" ? "Comparar" : CAL.length ? "Partidos" : "Comparar");
+  cambiarVista(previo && ["Comparar", "Aciertos"].includes(previo.vista) ? previo.vista : CAL.length ? "Partidos" : "Comparar");
   if (previo && previo.sel && vista === "Partidos") { const m = CAL.find(x => x.id === previo.sel); if (m) abrirPartido(m); }
   try { sessionStorage.removeItem("estado"); } catch (e) {}
   // Recarga automatica cada 10 minutos (solo si la pagina esta a la vista)

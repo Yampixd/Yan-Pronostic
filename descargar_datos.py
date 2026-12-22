@@ -46,6 +46,14 @@ LIGAS_CSV = {
     "B1": "Pro League (Belgica)",
     "T1": "Super Lig (Turquia)",
     "SC0": "Premiership (Escocia)",
+    "SP2": "LaLiga 2 (Espana 2)",
+    "I2": "Serie B (Italia 2)",
+    "D2": "2. Bundesliga (Alemania 2)",
+    "F2": "Ligue 2 (Francia 2)",
+    "E2": "League One (Inglaterra 3)",
+    "E3": "League Two (Inglaterra 4)",
+    "SC1": "Championship (Escocia 2)",
+    "G1": "Super League (Grecia)",
 }
 
 # Temporadas a descargar (formato football-data: "2526" = 2025/2026)
